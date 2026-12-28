@@ -13,7 +13,7 @@ public class LotteryMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        KeyBinding.Category category = KeyBinding.Category.register(
+        KeyBinding.Category category = KeyBinding.Category.create(
             Identifier.of("lottery", "general")
         );
 
