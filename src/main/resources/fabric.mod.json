@@ -3,10 +3,17 @@
   "id": "lottery",
   "version": "1.0.0",
   "name": "Lottery",
-  "entrypoints": { "client": ["com.example.lottery.LotteryMod"] },
+  "description": "Лотерея по нажатию Z",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.lottery.LotteryMod"]
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
     "fabric-api": "*",
-    "minecraft": "1.21.1"
+    "minecraft": "~1.21.11",
+    "java": ">=21"
   }
 }
