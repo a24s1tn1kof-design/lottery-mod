@@ -13,7 +13,10 @@ public class LotteryMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         openKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.lottery.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.lottery"
+            "key.lottery.open",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_Z,
+            "category.lottery"
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.wasPressed()) {
