@@ -18,7 +18,7 @@ public class LotteryScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        this.renderBackground(ctx);
+        this.renderBackground(ctx, mx, my, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, "Лотерея", width / 2, 20, 0xFFFFFF);
 
         for (int i = 0; i < 5; i++) {
@@ -68,7 +68,6 @@ public class LotteryScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x();
         double my = click.y();
-        int button = click.button();
         for (int i = 0; i < 5; i++) {
             int x = width / 2 - 100 + i * 40, y = 60;
             if (mx >= x && mx <= x + 30 && my >= y && my <= y + 30) {
