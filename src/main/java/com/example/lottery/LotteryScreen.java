@@ -1,5 +1,6 @@
 package com.example.lottery;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
@@ -64,7 +65,10 @@ public class LotteryScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mx = click.x();
+        double my = click.y();
+        int button = click.button();
         for (int i = 0; i < 5; i++) {
             int x = width / 2 - 100 + i * 40, y = 60;
             if (mx >= x && mx <= x + 30 && my >= y && my <= y + 30) {
@@ -76,6 +80,6 @@ public class LotteryScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(click, doubled);
     }
 }
