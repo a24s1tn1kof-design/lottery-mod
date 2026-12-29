@@ -25,21 +25,25 @@ public class LotteryScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        int guiW = 176, guiH = 114;
+        int guiW = 176;
+        int guiH = 166; // 6 рядов + заголовок
         int guiX = (width - guiW) / 2;
         int guiY = (height - guiH) / 2;
 
+        // Рисуем сундук
         ctx.drawTexture(RenderPipelines.GUI_TEXTURED, CHEST_TEX,
                 guiX, guiY, 0.0F, 0.0F, guiW, guiH, 256, 256);
 
+        // Заголовок сверху слева
         ctx.drawText(textRenderer, "Лотерея", guiX + 8, guiY + 6, 0x404040, false);
 
+        // 5 подсолнухов по центру (слоты 2-6)
         for (int i = 0; i < 5; i++) {
-            int slotX = guiX + 8 + (i + 3) * 18;
+            int slotX = guiX + 8 + (i + 2) * 18;
             int slotY = guiY + 18;
             boolean hover = mx >= slotX && mx <= slotX + 16 && my >= slotY && my <= slotY + 16;
 
-            ctx.drawItem(Items.DANDELION.getDefaultStack(), slotX, slotY);
+            ctx.drawItem(Items.SUNFLOWER.getDefaultStack(), slotX, slotY);
 
             if (hover) {
                 ctx.drawTooltip(textRenderer, Text.literal(
@@ -48,6 +52,7 @@ public class LotteryScreen extends Screen {
             }
         }
 
+        // Книга в центре третьего ряда (слот 4, ряд 3)
         int bookSlotX = guiX + 8 + 4 * 18;
         int bookSlotY = guiY + 18 + 2 * 18;
         boolean bookHover = mx >= bookSlotX && mx <= bookSlotX + 16
@@ -67,6 +72,7 @@ public class LotteryScreen extends Screen {
             ), mx, my);
         }
 
+        // Текст ставки и таймера на экране
         ctx.drawTextWithShadow(textRenderer, "Ваша ставка: " + myBet + "$", 10, 10, 0x00FFFF);
         int min = timeLeft / 60, sec = timeLeft % 60;
         ctx.drawTextWithShadow(textRenderer, String.format("До итогов: %02d:%02d", min, sec), 10, 25, 0xFFFF00);
@@ -100,12 +106,12 @@ public class LotteryScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x();
         double my = click.y();
-        int guiW = 176, guiH = 114;
+        int guiW = 176, guiH = 166;
         int guiX = (width - guiW) / 2;
         int guiY = (height - guiH) / 2;
 
         for (int i = 0; i < 5; i++) {
-            int slotX = guiX + 8 + (i + 3) * 18;
+            int slotX = guiX + 8 + (i + 2) * 18;
             int slotY = guiY + 18;
             if (mx >= slotX && mx <= slotX + 16 && my >= slotY && my <= slotY + 16) {
                 if (myBet + STAKES[i] > 2000000) {
