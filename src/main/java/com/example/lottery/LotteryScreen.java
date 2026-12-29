@@ -3,6 +3,7 @@ package com.example.lottery;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.item.Items;
@@ -28,8 +29,8 @@ public class LotteryScreen extends Screen {
         int guiX = (width - guiW) / 2;
         int guiY = (height - guiH) / 2;
 
-        // Фон сундука (без RenderPipelines)
-        ctx.drawTexture(CHEST_TEX, guiX, guiY, 0.0F, 0.0F, guiW, guiH, 256, 256);
+        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, CHEST_TEX,
+                guiX, guiY, 0.0F, 0.0F, guiW, guiH, 256, 256);
 
         ctx.drawText(textRenderer, "Лотерея", guiX + 8, guiY + 6, 0x404040, false);
 
