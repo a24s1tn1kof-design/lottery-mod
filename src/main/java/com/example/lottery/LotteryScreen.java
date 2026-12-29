@@ -4,8 +4,14 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.gui.widget.ButtonWidget;
 
 public class LotteryScreen extends Screen {
+    private static final Identifier CHEST_TEX =
+        Identifier.of("minecraft", "textures/gui/container/generic_54.png");
+
     private static final int[] STAKES = {500, 1000, 100000, 500000, 1000000};
     private int myBet = 0, timeLeft = 300, participants, tickets;
     private boolean finished = false;
@@ -18,33 +24,64 @@ public class LotteryScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        ctx.drawCenteredTextWithShadow(textRenderer, "Лотерея", width / 2, 20, 0xFFFFFF);
+        // Фон
+        this.renderBackground(ctx, mx, my, delta);
 
+        // Рисуем сундук 9x5 как на скрине
+        int guiW = 176, guiH = 114;
+        int guiX = (width - guiW) / 2;
+        int guiY = (height - guiH) / 2;
+        ctx.drawTexture(CHEST_TEX, guiX, guiY, 0, 0, guiW, guiH);
+
+        // Заголовок на экране (а не в чат)
+        ctx.drawText(textRenderer, "Лотерея", guiX + 8, guiY + 6, 0x404040, false);
+
+        // 5 цветков в верхнем ряду (слоты 3-7)
         for (int i = 0; i < 5; i++) {
-            int x = width / 2 - 100 + i * 40, y = 60;
-            boolean hover = mx >= x && mx <= x + 30 && my >= y && my <= y + 30;
-            ctx.fill(x, y, x + 30, y + 30, hover ? 0xFFFFAA00 : 0xFF555555);
-            ctx.drawCenteredTextWithShadow(textRenderer, "✿", x + 15, y + 10, 0xFFFF00);
+            int slotX = guiX + 8 + (i + 3) * 18;
+            int slotY = guiY + 18;
+            boolean hover = mx >= slotX && mx <= slotX + 16 && my >= slotY && my <= slotY + 16;
+
+            // Иконка цветка (можно заменить на свою текстуру)
+            ctx.drawItem(
+                net.minecraft.item.Items.DANDELION.getDefaultStack(),
+                slotX, slotY
+            );
+
+            // Если навёл — рисуем описание внизу (как ты просил)
+            if (hover) {
+                ctx.drawTooltip(textRenderer, Text.literal(
+                    "Ставка: " + STAKES[i] + "$\nКлик — поставить"
+                ), mx, my);
+            }
         }
 
-        int bx = width / 2 - 15, by = 110;
-        ctx.fill(bx, by, bx + 30, by + 30, 0xFF8B4513);
-        ctx.drawCenteredTextWithShadow(textRenderer, "📖", bx + 15, by + 10, 0xFFFFFF);
+        // Книга в центре третьего ряда (слот 5, ряд 3)
+        int bookSlotX = guiX + 8 + 4 * 18;
+        int bookSlotY = guiY + 18 + 2 * 18;
+        boolean bookHover = mx >= bookSlotX && mx <= bookSlotX + 16
+                         && my >= bookSlotY && my <= bookSlotY + 16;
 
-        ctx.drawTextWithShadow(textRenderer, "Ваша ставка: " + myBet + "$", 20, 160, 0x00FFFF);
-        int min = timeLeft / 60, sec = timeLeft % 60;
-        ctx.drawTextWithShadow(textRenderer, String.format("До итогов: %02d:%02d", min, sec), 20, 180, 0xFFFF00);
+        ctx.drawItem(net.minecraft.item.Items.BOOK.getDefaultStack(), bookSlotX, bookSlotY);
 
-        if (mx >= bx && mx <= bx + 30 && my >= by && my <= by + 30) {
+        // Описание книги (как на скриншоте)
+        if (bookHover) {
             int chance = myBet == 0 ? 0 : Math.min(99, myBet * 100 / (myBet + 10000));
             ctx.drawTooltip(textRenderer, Text.literal(
-                "Статус игры\nДжекпот: $" + (myBet * 2) +
-                "\nУчастников: " + participants +
-                "\nБилетов: " + tickets + " + " + (myBet / 500) +
-                "\nВаша ставка: " + myBet + "$" +
-                "\nШанс победы: " + chance + "%"
+                "Статус игры\n" +
+                "Джекпот: $" + (myBet * 2) + "\n" +
+                "Участников: " + participants + "\n" +
+                "Билетов куплено: " + tickets + " + " + (myBet / 500) + "\n" +
+                "Ваша ставка: " + myBet + "$\n" +
+                "Шанс победы: " + chance + "%"
             ), mx, my);
         }
+
+        // Ставка и таймер на экране
+        ctx.drawTextWithShadow(textRenderer, "Ваша ставка: " + myBet + "$", 10, 10, 0x00FFFF);
+        int min = timeLeft / 60, sec = timeLeft % 60;
+        ctx.drawTextWithShadow(textRenderer, String.format("До итогов: %02d:%02d", min, sec), 10, 25, 0xFFFF00);
+
         super.render(ctx, mx, my, delta);
     }
 
@@ -67,9 +104,14 @@ public class LotteryScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x();
         double my = click.y();
+        int guiW = 176, guiH = 114;
+        int guiX = (width - guiW) / 2;
+        int guiY = (height - guiH) / 2;
+
         for (int i = 0; i < 5; i++) {
-            int x = width / 2 - 100 + i * 40, y = 60;
-            if (mx >= x && mx <= x + 30 && my >= y && my <= y + 30) {
+            int slotX = guiX + 8 + (i + 3) * 18;
+            int slotY = guiY + 18;
+            if (mx >= slotX && mx <= slotX + 16 && my >= slotY && my <= slotY + 16) {
                 if (myBet + STAKES[i] > 2000000) {
                     client.player.sendMessage(Text.literal("Нельзя больше поставить"), false);
                 } else {
