@@ -18,7 +18,6 @@ public class LotteryScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        this.renderBackground(ctx, mx, my, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, "Лотерея", width / 2, 20, 0xFFFFFF);
 
         for (int i = 0; i < 5; i++) {
