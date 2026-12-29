@@ -5,7 +5,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.item.Items;
 
 public class LotteryScreen extends Screen {
@@ -15,7 +14,7 @@ public class LotteryScreen extends Screen {
     private static final int[] STAKES = {500, 1000, 100000, 500000, 1000000};
     private int myBet = 0, timeLeft = 300, participants, tickets;
     private boolean finished = false;
-    private int endResult = 0; // 0 - нет, 1 - выигрыш, 2 - проигрыш
+    private int endResult = 0;
 
     public LotteryScreen() {
         super(Text.literal("Лотерея"));
@@ -29,14 +28,11 @@ public class LotteryScreen extends Screen {
         int guiX = (width - guiW) / 2;
         int guiY = (height - guiH) / 2;
 
-        // Фон сундука
-        ctx.drawTexture(RenderPipelines.GUI_TEXTURED, CHEST_TEX,
-                guiX, guiY, 0.0F, 0.0F, guiW, guiH, 256, 256);
+        // Фон сундука (без RenderPipelines)
+        ctx.drawTexture(CHEST_TEX, guiX, guiY, 0.0F, 0.0F, guiW, guiH, 256, 256);
 
-        // Заголовок
         ctx.drawText(textRenderer, "Лотерея", guiX + 8, guiY + 6, 0x404040, false);
 
-        // 5 цветков в верхнем ряду (слоты 3-7)
         for (int i = 0; i < 5; i++) {
             int slotX = guiX + 8 + (i + 3) * 18;
             int slotY = guiY + 18;
@@ -51,7 +47,6 @@ public class LotteryScreen extends Screen {
             }
         }
 
-        // Книга в центре третьего ряда
         int bookSlotX = guiX + 8 + 4 * 18;
         int bookSlotY = guiY + 18 + 2 * 18;
         boolean bookHover = mx >= bookSlotX && mx <= bookSlotX + 16
@@ -71,12 +66,10 @@ public class LotteryScreen extends Screen {
             ), mx, my);
         }
 
-        // Текст на экране (не в чат)
         ctx.drawTextWithShadow(textRenderer, "Ваша ставка: " + myBet + "$", 10, 10, 0x00FFFF);
         int min = timeLeft / 60, sec = timeLeft % 60;
         ctx.drawTextWithShadow(textRenderer, String.format("До итогов: %02d:%02d", min, sec), 10, 25, 0xFFFF00);
 
-        // Экран победы/проигрыша поверх всего
         if (endResult == 1) {
             ctx.drawCenteredTextWithShadow(textRenderer,
                 "Вы выиграли!", width / 2, height / 2 - 20, 0x00FF00);
@@ -98,11 +91,7 @@ public class LotteryScreen extends Screen {
         if (timeLeft == 0 && !finished) {
             finished = true;
             boolean win = Math.random() < 0.3;
-            if (win) {
-                endResult = 1;
-            } else {
-                endResult = 2;
-            }
+            endResult = win ? 1 : 2;
         }
     }
 
